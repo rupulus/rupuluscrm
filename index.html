@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rupulus CRM</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0f13; color: #e8e8f0; min-height: 100vh; }
+  .app { max-width: 1400px; margin: 0 auto; padding: 1.5rem; }
+  .crm-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0 1.5rem; border-bottom: 1px solid #2a2a35; margin-bottom: 1.5rem; }
+  .crm-logo { display: flex; align-items: center; gap: 10px; }
+  .crm-logo-mark { width: 36px; height: 36px; border-radius: 8px; background: #7F77DD; display: flex; align-items: center; justify-content: center; }
+  .crm-title { font-size: 16px; font-weight: 600; color: #e8e8f0; }
+  .crm-subtitle { font-size: 12px; color: #888; }
+  .agent-badge { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s; }
+  .agent-badge.active { border-color: #7F77DD; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .metric-card { background: #1a1a22; border: 1px solid #2a2a35; border-radius: 10px; padding: 1rem; }
+  .metric-label { font-size: 11px; color: #888; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-value { font-size: 24px; font-weight: 600; color: #e8e8f0; }
+  .metric-sub { font-size: 11px; color: #555; margin-top: 2px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+  .section-title { font-size: 14px; font-weight: 600; color: #e8e8f0; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 999px; border: 1px solid #2a2a35; background: transparent; color: #888; cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover { border-color: #444; color: #ccc; }
+  .filter-btn.active { background: #2a2040; color: #9f97e8; border-color: #534AB7; }
+  .kanban { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .kanban-col { background: #1a1a22; border: 1px solid #2a2a35; border-radius: 12px; padding: 12px; min-height: 300px; }
+  .kanban-col-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #2a2a35; }
+  .kanban-col-title { font-size: 11px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .kanban-count { font-size: 11px; background: #22222e; border: 1px solid #2a2a35; border-radius: 999px; padding: 1px 7px; color: #666; }
+  .prospect-card { background: #22222e; border: 1px solid #2a2a35; border-radius: 8px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: border-color 0.15s, transform 0.1s; }
+  .prospect-card:hover { border-color: #444; transform: translateY(-1px); }
+  .prospect-card.selected { border-color: #7F77DD; background: #1e1a3a; }
+  .prospect-name { font-size: 13px; font-weight: 600; color: #e8e8f0; margin-bottom: 2px; }
+  .prospect-company { font-size: 11px; color: #888; margin-bottom: 6px; }
+  .prospect-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+  .tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; font-weight: 600; }
+  .tag-auto { background: #1e1a3a; color: #9f97e8; }
+  .tag-vres { background: #0d2a1e; color: #4ec99a; }
+  .tag-consul { background: #2a1f0d; color: #d4a03a; }
+  .prospect-footer { display: flex; align-items: center; justify-content: space-between; }
+  .prospect-amount { font-size: 11px; color: #666; }
+  .prospect-agent { width: 20px; height: 20px; border-radius: 50%; font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .add-btn { width: 100%; padding: 7px; border: 1px dashed #2a2a35; border-radius: 8px; background: transparent; color: #555; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.15s; }
+  .add-btn:hover { border-color: #444; color: #888; background: #1a1a22; }
+  .detail-panel { background: #1a1a22; border: 1px solid #2a2a35; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; display: none; }
+  .detail-panel.visible { display: block; }
+  .detail-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.25rem; }
+  .detail-name { font-size: 18px; font-weight: 600; color: #e8e8f0; }
+  .detail-company { font-size: 13px; color: #888; margin-top: 2px; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 1.25rem; }
+  .detail-field-label { font-size: 11px; color: #666; margin-bottom: 3px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .detail-field-value { font-size: 13px; color: #ccc; }
+  .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 1rem; }
+  .action-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid #2a2a35; background: transparent; font-size: 12px; color: #888; cursor: pointer; transition: all 0.15s; }
+  .action-btn:hover { background: #22222e; color: #ccc; border-color: #444; }
+  .action-btn.primary { background: #7F77DD; color: white; border-color: #7F77DD; }
+  .action-btn.primary:hover { background: #6a62c4; }
+  .action-btn.danger { color: #e05a5a; border-color: #3a2020; }
+  .action-btn.danger:hover { background: #2a1515; }
+  .action-btn.wa { color: #4ec99a; border-color: #0d2a1e; }
+  .action-btn.wa:hover { background: #0d2a1e; }
+  input[type=text], input[type=number], input[type=date], input[type=email], select, textarea {
+    background: #22222e; border: 1px solid #2a2a35; border-radius: 8px; color: #e8e8f0; font-family: inherit; font-size: 13px; padding: 7px 10px; outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #534AB7; }
+  textarea { resize: vertical; min-height: 70px; width: 100%; }
+  .next-action-row { display: flex; gap: 8px; align-items: center; }
+  .next-action-row input[type=text] { flex: 1; }
+  .notes-full { width: 100%; }
+  .stage-select { padding: 4px 8px; font-size: 12px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal-overlay.visible { display: flex; }
+  .modal { background: #1a1a22; border: 1px solid #2a2a35; border-radius: 14px; padding: 1.5rem; width: 500px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+  .modal-title { font-size: 15px; font-weight: 600; color: #e8e8f0; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+  .form-field { display: flex; flex-direction: column; gap: 4px; }
+  .form-field.full { grid-column: span 2; }
+  .form-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 8px; border-top: 1px solid #2a2a35; }
+  @media (max-width: 900px) { .kanban { grid-template-columns: repeat(2, 1fr); } .metrics-grid { grid-template-columns: repeat(2, 1fr); } .detail-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) { .kanban { grid-template-columns: 1fr; } .metrics-grid { grid-template-columns: 1fr 1fr; } .detail-grid { grid-template-columns: 1fr; } .crm-header { flex-direction: column; gap: 12px; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="crm-header">
+    <div class="crm-logo">
+      <div class="crm-logo-mark"><i class="ti ti-building-store" style="font-size:18px; color:white;"></i></div>
+      <div><div class="crm-title">Rupulus CRM</div><div class="crm-subtitle">Consultoría de automatización con IA</div></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:8px;" id="agentFilter">
+        <span style="font-size:11px; color:#555;">Agente:</span>
+        <div class="agent-badge active" style="background:#2a2040; color:#9f97e8;" data-agent="all" onclick="filterAgent('all',this)" title="Todos">All</div>
+        <div class="agent-badge" style="background:#0d2a1e; color:#4ec99a;" data-agent="RUP" onclick="filterAgent('RUP',this)" title="Rupulus">RP</div>
+        <div class="agent-badge" style="background:#2a1f0d; color:#d4a03a;" data-agent="AG1" onclick="filterAgent('AG1',this)" title="Agente 1">A1</div>
+        <div class="agent-badge" style="background:#2a1015; color:#e05a5a;" data-agent="AG2" onclick="filterAgent('AG2',this)" title="Agente 2">A2</div>
+      </div>
+      <button class="action-btn primary" onclick="showModal()"><i class="ti ti-plus" style="font-size:14px;"></i> Nuevo prospecto</button>
+    </div>
+  </div>
+  <div class="metrics-grid" id="metricsGrid"></div>
+  <div class="section-header">
+    <span class="section-title">Pipeline de prospectos</span>
+    <div class="filters" id="serviceFilter">
+      <button class="filter-btn active" data-service="all" onclick="filterService('all',this)">Todos</button>
+      <button class="filter-btn" data-service="Automatización" onclick="filterService('Automatización',this)">Automatización</button>
+      <button class="filter-btn" data-service="VRES" onclick="filterService('VRES',this)">VRES</button>
+      <button class="filter-btn" data-service="Consultoría" onclick="filterService('Consultoría',this)">Consultoría</button>
+    </div>
+  </div>
+  <div class="kanban" id="kanban"></div>
+  <div class="detail-panel" id="detailPanel"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-user-plus" style="font-size:16px; color:#7F77DD;"></i> Nuevo prospecto</div>
+    <div class="form-grid">
+      <div class="form-field"><label class="form-label">Nombre *</label><input type="text" id="f-nombre" placeholder="Juan Pérez"></div>
+      <div class="form-field"><label class="form-label">Empresa</label><input type="text" id="f-empresa" placeholder="Petterra"></div>
+      <div class="form-field"><label class="form-label">WhatsApp</label><input type="text" id="f-wa" placeholder="+52 55 1234 5678"></div>
+      <div class="form-field"><label class="form-label">Email</label><input type="email" id="f-email" placeholder="juan@empresa.com"></div>
+      <div class="form-field"><label class="form-label">Giro del negocio</label><input type="text" id="f-giro" placeholder="Veterinaria, Restaurante..."></div>
+      <div class="form-field"><label class="form-label">Fuente</label>
+        <select id="f-fuente"><option>Chat developers</option><option>Referido</option><option>Redes sociales</option><option>Partido fútbol</option><option>Chat vecinos</option><option>LinkedIn</option><option>Otro</option></select>
+      </div>
+      <div class="form-field"><label class="form-label">Servicio de interés</label>
+        <select id="f-servicio"><option>Automatización</option><option>VRES</option><option>Consultoría</option></select>
+      </div>
+      <div class="form-field"><label class="form-label">Monto estimado (MXN)</label><input type="number" id="f-monto" placeholder="25000"></div>
+      <div class="form-field"><label class="form-label">Agente</label>
+        <select id="f-agente"><option value="RUP">Rupulus</option><option value="AG1">Agente 1</option><option value="AG2">Agente 2</option></select>
+      </div>
+      <div class="form-field"><label class="form-label">Probabilidad cierre (%)</label><input type="number" id="f-prob" placeholder="60" min="0" max="100"></div>
+      <div class="form-field"><label class="form-label">Próxima acción</label><input type="text" id="f-accion" placeholder="Enviar propuesta..."></div>
+      <div class="form-field"><label class="form-label">Fecha próxima acción</label><input type="date" id="f-fecha"></div>
+      <div class="form-field full"><label class="form-label">Notas iniciales</label><textarea id="f-notas" placeholder="Contexto del prospecto..."></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="action-btn" onclick="closeModal()">Cancelar</button>
+      <button class="action-btn primary" onclick="addProspect()"><i class="ti ti-check" style="font-size:13px;"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES=['Contacto inicial','Propuesta enviada','Reunión agendada','Negociación','Cerrado'];
+const SERVICE_TAG={'Automatización':'tag-auto','VRES':'tag-vres','Consultoría':'tag-consul'};
+const AGENT_BG={'RUP':'#2a2040','AG1':'#2a1f0d','AG2':'#2a1015'};
+const AGENT_COLOR={'RUP':'#9f97e8','AG1':'#d4a03a','AG2':'#e05a5a'};
+const AGENT_LABEL={'RUP':'RP','AG1':'A1','AG2':'A2'};
+const AGENT_NAME={'RUP':'Rupulus','AG1':'Agente 1','AG2':'Agente 2'};
+const STORAGE_KEY='rupulus_crm_v1';
+let prospects=[
+  {id:1,nombre:'Jorge M.',empresa:'Petterra Pet Care',wa:'5215657438819',email:'admin@petterra.com',giro:'Veterinaria',fuente:'Chat developers',servicio:'Automatización',monto:180000,agente:'RUP',prob:90,etapa:'Negociación',notas:'Plan 1 diferido 9 mensualidades de $20k. Confirman inicio esta semana.',proximaAccion:'Confirmar fecha de arranque',fechaAccion:'2026-05-19'},
+  {id:2,nombre:'Carlos D.',empresa:'Escuela de Fútbol',wa:'',email:'',giro:'Escuela deportiva',fuente:'Partido fútbol',servicio:'Automatización',monto:35000,agente:'RUP',prob:60,etapa:'Contacto inicial',notas:'Amigo del partido. Múltiples categorías y torneos.',proximaAccion:'Enviar propuesta personalizada',fechaAccion:'2026-05-20'},
+  {id:3,nombre:'Luis R.',empresa:'Complejo Deportivo',wa:'',email:'',giro:'Complejo deportivo',fuente:'Partido fútbol',servicio:'Automatización',monto:45000,agente:'RUP',prob:50,etapa:'Contacto inicial',notas:'Pádel, fútbol, MMA y básquet.',proximaAccion:'Agendar diagnóstico gratuito',fechaAccion:'2026-05-21'},
+  {id:4,nombre:'Ana G.',empresa:'Seguros',wa:'',email:'',giro:'Seguros',fuente:'Partido fútbol',servicio:'Consultoría',monto:20000,agente:'RUP',prob:40,etapa:'Contacto inicial',notas:'Empresa de seguros.',proximaAccion:'Platicar en el próximo partido',fechaAccion:'2026-05-24'},
+];
+let selectedId=null,agentFilter='all',serviceFilter='all',nextId=5;
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(prospects));}catch(e){}}
+function load(){try{const d=localStorage.getItem(STORAGE_KEY);if(d)prospects=JSON.parse(d);}catch(e){}}
+function getFiltered(){return prospects.filter(p=>(agentFilter==='all'||p.agente===agentFilter)&&(serviceFilter==='all'||p.servicio===serviceFilter));}
+function renderMetrics(){
+  const fp=getFiltered();
+  const cerrados=fp.filter(p=>p.etapa==='Cerrado').length;
+  const pipeline=fp.reduce((a,p)=>a+(p.monto||0),0);
+  const ponderado=Math.round(fp.reduce((a,p)=>a+((p.monto||0)*(p.prob||0)/100),0));
+  document.getElementById('metricsGrid').innerHTML=`
+    <div class="metric-card"><div class="metric-label">Prospectos</div><div class="metric-value">${fp.length}</div><div class="metric-sub">en pipeline</div></div>
+    <div class="metric-card"><div class="metric-label">Cerrados</div><div class="metric-value">${cerrados}</div><div class="metric-sub">este periodo</div></div>
+    <div class="metric-card"><div class="metric-label">Valor pipeline</div><div class="metric-value">$${(pipeline/1000).toFixed(0)}k</div><div class="metric-sub">MXN total</div></div>
+    <div class="metric-card"><div class="metric-label">Valor ponderado</div><div class="metric-value">$${(ponderado/1000).toFixed(0)}k</div><div class="metric-sub">por probabilidad</div></div>`;
+}
+function renderKanban(){
+  const fp=getFiltered();
+  document.getElementById('kanban').innerHTML=STAGES.map(stage=>{
+    const cards=fp.filter(p=>p.etapa===stage);
+    return`<div class="kanban-col">
+      <div class="kanban-col-header"><span class="kanban-col-title">${stage}</span><span class="kanban-count">${cards.length}</span></div>
+      ${cards.map(p=>`<div class="prospect-card${selectedId===p.id?' selected':''}" onclick="selectCard(${p.id})">
+        <div class="prospect-name">${p.nombre}</div>
+        <div class="prospect-company">${p.empresa}</div>
+        <div class="prospect-tags"><span class="tag ${SERVICE_TAG[p.servicio]||'tag-auto'}">${p.servicio}</span></div>
+        <div class="prospect-footer">
+          <span class="prospect-amount">${p.monto?'$'+(p.monto/1000).toFixed(0)+'k':'-'} · ${p.prob||0}%</span>
+          <div class="prospect-agent" style="background:${AGENT_BG[p.agente]||'#222'};color:${AGENT_COLOR[p.agente]||'#888'}">${AGENT_LABEL[p.agente]||'?'}</div>
+        </div></div>`).join('')}
+      <button class="add-btn" onclick="showModal()"><i class="ti ti-plus" style="font-size:12px;"></i> añadir</button>
+    </div>`;
+  }).join('');
+}
+function selectCard(id){selectedId=selectedId===id?null:id;renderKanban();renderDetail();}
+function renderDetail(){
+  const panel=document.getElementById('detailPanel');
+  if(!selectedId){panel.classList.remove('visible');return;}
+  const p=prospects.find(x=>x.id===selectedId);
+  if(!p){panel.classList.remove('visible');return;}
+  panel.classList.add('visible');
+  const stageOpts=STAGES.map(s=>`<option${s===p.etapa?' selected':''}>${s}</option>`).join('');
+  panel.innerHTML=`
+    <div class="detail-header">
+      <div>
+        <div class="detail-name">${p.nombre}</div>
+        <div class="detail-company" style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          ${p.empresa}
+          <span class="tag ${SERVICE_TAG[p.servicio]||'tag-auto'}">${p.servicio}</span>
+          <span style="font-size:11px;background:${AGENT_BG[p.agente]};color:${AGENT_COLOR[p.agente]};padding:2px 8px;border-radius:4px;">${AGENT_NAME[p.agente]||p.agente}</span>
+        </div>
+      </div>
+      <button class="action-btn" onclick="selectCard(${p.id})"><i class="ti ti-x" style="font-size:14px;"></i></button>
+    </div>
+    <div class="detail-grid">
+      <div><div class="detail-field-label">WhatsApp</div><div class="detail-field-value">${p.wa||'—'}</div></div>
+      <div><div class="detail-field-label">Email</div><div class="detail-field-value">${p.email||'—'}</div></div>
+      <div><div class="detail-field-label">Giro</div><div class="detail-field-value">${p.giro||'—'}</div></div>
+      <div><div class="detail-field-label">Fuente</div><div class="detail-field-value">${p.fuente||'—'}</div></div>
+      <div><div class="detail-field-label">Monto estimado</div><div class="detail-field-value">${p.monto?'$'+p.monto.toLocaleString()+' MXN':'—'}</div></div>
+      <div><div class="detail-field-label">Probabilidad</div><div class="detail-field-value">${p.prob||0}%</div></div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div class="detail-field-label" style="margin-bottom:6px;">Etapa del pipeline</div>
+      <select class="stage-select" onchange="changeStage(${p.id},this.value)">${stageOpts}</select>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div class="detail-field-label" style="margin-bottom:6px;">Próxima acción</div>
+      <div class="next-action-row">
+        <input type="text" value="${p.proximaAccion||''}" placeholder="Describir acción..." onchange="updateField(${p.id},'proximaAccion',this.value)">
+        <input type="date" value="${p.fechaAccion||''}" onchange="updateField(${p.id},'fechaAccion',this.value)">
+      </div>
+    </div>
+    <div style="margin-bottom:1rem;">
+      <div class="detail-field-label" style="margin-bottom:6px;">Notas</div>
+      <textarea class="notes-full" onchange="updateField(${p.id},'notas',this.value)">${p.notas||''}</textarea>
+    </div>
+    <div class="detail-actions">
+      ${p.wa?`<button class="action-btn wa" onclick="openWhatsApp(${p.id})"><i class="ti ti-brand-whatsapp" style="font-size:14px;"></i> WhatsApp</button>`:''}
+      <button class="action-btn primary" onclick="addToCalendar(${p.id})"><i class="ti ti-calendar" style="font-size:14px;"></i> Agendar en Google Calendar</button>
+      <button class="action-btn danger" onclick="deleteProspect(${p.id})"><i class="ti ti-trash" style="font-size:14px;"></i> Eliminar</button>
+    </div>`;
+}
+function changeStage(id,stage){const p=prospects.find(x=>x.id===id);if(p){p.etapa=stage;save();renderAll();}}
+function updateField(id,field,value){const p=prospects.find(x=>x.id===id);if(p){p[field]=value;save();}}
+function openWhatsApp(id){const p=prospects.find(x=>x.id===id);if(!p||!p.wa)return;window.open(`https://wa.me/${p.wa.replace(/\D/g,'')}`,'_blank');}
+function addToCalendar(id){
+  const p=prospects.find(x=>x.id===id);if(!p)return;
+  const title=encodeURIComponent(`Rupulus: ${p.proximaAccion||'Seguimiento'} — ${p.nombre} (${p.empresa})`);
+  const details=encodeURIComponent(`Prospecto: ${p.nombre}\nEmpresa: ${p.empresa}\nServicio: ${p.servicio}\nMonto: $${(p.monto||0).toLocaleString()} MXN\nNotas: ${p.notas||'
